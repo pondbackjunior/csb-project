@@ -1,0 +1,14 @@
+<a href="/polls">&lt; Return</a>
+<h1>Search polls</h1>
+
+<form method="get">
+    <input name="q" value="{{ query }}"> <input type="submit" value="Search">
+</form>
+
+{% if results %}
+    <ul>
+    {% for question in results %}
+        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+    {% endfor %}
+    </ul>
+{% endif %}

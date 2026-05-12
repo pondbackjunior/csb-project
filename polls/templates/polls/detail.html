@@ -1,0 +1,17 @@
+<a href="/polls">&lt; Return</a>
+<h1>{{ question.question_text }}</h1>
+
+<p>Created by: {{ question.author }}</p>
+
+{% if error_message %}<p><strong>{{ error_message }}</strong></p>{% endif %}
+
+<form action="{% url 'polls:vote' question.id %}" method="post">
+<!--{% csrf_token %} To fix CSRF, uncomment this-->
+{% for choice in question.choice_set.all %}
+    <input type="radio" name="choice" id="choice{{ forloop.counter }}" value="{{ choice.id }}">
+    <label for="choice{{ forloop.counter }}">{{ choice.choice_text }}</label> <a href="{% url 'polls:vote_by_url' question.id choice.id %}">(link)</a><br>
+{% endfor %}
+<input type="submit" value="Vote">
+</form>
+
+<p><a href="{% url 'polls:edit' question.id %}">Edit poll</a></p>

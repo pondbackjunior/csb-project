@@ -1,0 +1,13 @@
+<a href="/polls">&lt; Return</a>
+<h1>Login</h1>
+
+{% if message %}
+    <p><strong>{{ message }}</strong></p>
+{% endif %}
+
+<form method="post">
+    <!--{% csrf_token %} To fix CSRF, uncomment this-->
+    <label>Username: <input name="username"></label><br>
+    <label>Password: <input type="password" name="password"></label><br>
+    <input type="submit" value="Login">
+</form>

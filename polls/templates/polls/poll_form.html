@@ -1,0 +1,31 @@
+<a href="/polls">&lt; Return</a>
+<h1>{{ action }} poll</h1>
+
+{% if question %}
+    <p>Editing poll ID {{ question.id }}</p>
+{% endif %}
+
+{% if user %}
+    <p>Current author: {{ user.username }}</p>
+{% else %}
+    <p>Not logged in.</p>
+{% endif %}
+
+<form method="post">
+    <!--{% csrf_token %} To fix CSRF, uncomment this-->
+    <label>Question text:<br>
+        <input type="text" name="question_text" value="{{ question.question_text|default:'' }}" size="80">
+    </label><br>
+
+    {% if not question %}
+        <h2>Choices</h2>
+        <label>Choice 1: <input type="text" name="choice_text_1"></label><br>
+        <label>Choice 2: <input type="text" name="choice_text_2"></label><br>
+        <label>Choice 3: <input type="text" name="choice_text_3"></label><br>
+    {% else %}
+        <h2>Add a new choice</h2>
+        <label>New choice: <input type="text" name="new_choice"></label><br>
+    {% endif %}
+
+    <input type="submit" value="{{ action }}">
+</form>

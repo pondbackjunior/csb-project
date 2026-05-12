@@ -1,0 +1,24 @@
+{% load static %}
+
+<link rel="stylesheet" type="text/css" href="{% static 'polls/style.css' %}">
+
+{% if request.user.username %}
+    <p>Logged in as {{ request.user.username }} (<a href="{% url 'polls:logout' %}">logout</a>)</p>
+{% else %}
+    <p><a href="{% url 'polls:login' %}">Login</a></p>
+{% endif %}
+
+<p>
+    <a href="{% url 'polls:create' %}">Create poll</a> |
+    <a href="{% url 'polls:search' %}">Search</a>
+</p>
+
+{% if latest_question_list %}
+    <ul>
+    {% for question in latest_question_list %}
+        <li><a href="{% url 'polls:detail' question.id %}">{{ question.question_text }}</a></li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No polls are available.</p>
+{% endif %}
