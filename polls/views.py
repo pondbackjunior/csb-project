@@ -12,6 +12,9 @@ from django.contrib.auth import authenticate, login, logout
 
 from .models import Choice, Question
 
+import logging
+logger = logging.getLogger(__name__)
+
 
 class IndexView(generic.ListView):
     template_name = 'polls/index.html'
@@ -35,7 +38,7 @@ class ResultsView(generic.DetailView):
     model = Question
     template_name = 'polls/results.html'
 
-# To fix CSRF, remove @csrf_exempt
+# To fix Flaw 5: CSRF, remove @csrf_exempt
 
 @csrf_exempt
 def vote(request, question_id):
@@ -52,24 +55,13 @@ def vote(request, question_id):
         selected_choice.save()
         return HttpResponseRedirect(reverse('polls:results', args=(question.id,)))
 
-# To fix A04 Insecure Design, add the following decorators before vote_by_url:
-# @csrf_protect
-# @ratelimit(key='ip', rate='10/m', method='GET')
-
-def vote_by_url(request, question_id, choice_id):
-    question = get_object_or_404(Question, pk=question_id)
-    selected_choice = get_object_or_404(Choice, pk=choice_id, question=question)
-    selected_choice.votes += 1
-    selected_choice.save()
-    return HttpResponseRedirect(reverse('polls:results', args=(question.id,)))
-
 
 def search(request):
     query = request.GET.get('q', '')
     results = []
     sql = ''
     if query:
-        # To fix A03 Injection, comment out the 2 lines below this
+        # To fix Flaw 2: A03 Injection, comment out the 2 lines below this
         sql = "SELECT id, question_text, pub_date, author_id FROM polls_question WHERE question_text LIKE '%" + query + "%' ORDER BY pub_date DESC"
         results = Question.objects.raw(sql)
         # And uncomment the line below this
@@ -80,7 +72,7 @@ def search(request):
     })
 
 def system_info(request):
-    # To fix A05 Security Misconfiguration, uncomment the below 2 lines
+    # To fix Flaw 4: A05 Security Misconfiguration, uncomment the below 2 lines
     # if not request.user.is_staff:
     #   return HttpResponseForbidden()
 
@@ -90,18 +82,25 @@ def system_info(request):
         'session_secure': settings.SESSION_COOKIE_SECURE
     })
 
+# To fix Flaw 3: A07 Identification and Authentication failures, add the following decorator to login_view:
+# @ratelimit(key='ip', rate='5/m', method='POST', block=False)
 
 def login_view(request):
     message = ''
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
-            login(request, user)
-            return HttpResponseRedirect(reverse('polls:index'))
+        if getattr(request, 'limited', False):
+            message = 'Too many login attempts. Please try again later.'
         else:
-           message = 'Invalid username or password.'
+            username = request.POST.get('username')
+            password = request.POST.get('password')
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                return HttpResponseRedirect(reverse('polls:index'))
+            else:
+                # To fix Flaw 3: A07 Identification and Authentication failures, uncomment the line below:
+                # logger.warning('Failed login attempt for username: %s from IP: %s', username, request.META.get('REMOTE_ADDR'))
+                message = 'Invalid username or password.'
     return render(request, 'polls/login.html', {
         'message': message,
     })
@@ -111,7 +110,7 @@ def logout_view(request):
     logout(request)
     return HttpResponseRedirect(reverse('polls:index'))
 
-# To fix A01 Broken Access Control, add the following decorator to poll_create:
+# To fix Flaw 1: A01 Broken Access Control, add the following decorator to poll_create:
 # @login_required
 
 def poll_create(request):
@@ -137,7 +136,7 @@ def poll_create(request):
 def poll_edit(request, pk):
     user = request.user or None
     question = get_object_or_404(Question, pk=pk)
-    # To fix A01 Broken Access Control, uncomment the below 2 lines
+    # To fix Flaw 1: A01 Broken Access Control, uncomment the below 2 lines
     # if question.author != request.user:
     #   return HttpResponseForbidden()
     if request.method == 'POST':

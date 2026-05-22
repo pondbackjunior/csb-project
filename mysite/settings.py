@@ -20,13 +20,13 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'your_secret_key_here' # To fix A05 Security Misconfiguration, replace with os.environ.get('SECRET_KEY') or another way to get it from .env
+SECRET_KEY = 'your_secret_key_here' # To fix Flaw 4: A05 Security Misconfiguration, replace with os.environ.get('SECRET_KEY') or another way to get it from .env
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True # To fix A05, set to False
+DEBUG = True # To fix Flaw 4: A05, set to False
 
-CSRF_COOKIE_SECURE = False # To fix A05, set to True
-SESSION_COOKIE_SECURE = False # To fix A05, set to True
+CSRF_COOKIE_SECURE = False # To fix Flaw 4: A05, set to True
+SESSION_COOKIE_SECURE = False # To fix Flaw 4: A05, set to True
 
 LOGIN_URL = '/polls/login/'
 

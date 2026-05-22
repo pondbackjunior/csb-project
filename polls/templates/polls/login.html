@@ -6,7 +6,7 @@
 {% endif %}
 
 <form method="post">
-    <!--{% csrf_token %} To fix CSRF, uncomment this-->
+    <!--{% csrf_token %} To fix Flaw 5: CSRF, uncomment this-->
     <label>Username: <input name="username"></label><br>
     <label>Password: <input type="password" name="password"></label><br>
     <input type="submit" value="Login">
